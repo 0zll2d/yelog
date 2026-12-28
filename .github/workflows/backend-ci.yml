@@ -3,9 +3,6 @@ name: Backend CI
 on:
   pull_request:
     branches: [develop, main]
-    paths:
-      - 'backend/**'
-      - '.github/workflows/backend-ci.yml'
 
 permissions:
   contents: read
@@ -17,8 +14,23 @@ jobs:
     steps:
       - name: PR 병합 결과 체크아웃
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 백엔드 변경 확인
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- backend/ .github/workflows/backend-ci.yml)
+          if [[ -n "$files" ]]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: JDK 25 및 Gradle 캐시 설정
+        if: steps.changes.outputs.backend == 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -26,5 +38,6 @@ jobs:
           cache: gradle
 
       - name: Gradle로 빌드 및 테스트 실행
+        if: steps.changes.outputs.backend == 'true'
         working-directory: backend
         run: ./gradlew build

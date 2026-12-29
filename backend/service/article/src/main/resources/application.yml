@@ -1,6 +1,19 @@
 spring:
   application:
     name: article
+  datasource:
+    url: ${SANDBOX_DB_URL:jdbc:postgresql://localhost:5433/yelog_sandbox}
+    username: ${SANDBOX_DB_USERNAME:sandbox}
+    password: ${SANDBOX_DB_PASSWORD:1002}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: article
+  flyway:
+    default-schema: article
 
 server:
   port: 9000

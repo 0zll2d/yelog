@@ -1,9 +1,0 @@
-plugins {
-    id 'yelog.java'
-}
-
-dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-flyway'
-    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
-    runtimeOnly 'org.postgresql:postgresql'
-}

@@ -1,3 +1,5 @@
 rootProject.name = 'yelog'
 
 include 'service:article'
+
+include 'common'
